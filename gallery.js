@@ -65,42 +65,28 @@ function createCard(file) {
 }
 
 async function readDrawings() {
-    const drawings = [];
-    let page = 1;
-    let pageEntries;
-
-    do {
-        const params = new URLSearchParams({
-            ref: "master",
-            per_page: "100",
-            page: String(page),
-        });
-        const response = await fetch(
-            `https://api.github.com/repos/yessinekebir/idisegnidilorenzo/contents/disegni?${params}`
-        );
-
-        if (!response.ok) {
-            throw new Error(`GitHub API returned ${response.status}`);
-        }
-
-        pageEntries = await response.json();
-        if (!Array.isArray(pageEntries)) {
-            throw new Error("GitHub API returned an unexpected response");
-        }
-
-        drawings.push(
-            ...pageEntries.filter(
-                file =>
-                    file.type === "file" &&
-                    /\.(?:jpe?g|png)$/i.test(file.name)
-            )
-        );
-        page += 1;
-    } while (pageEntries.length === 100);
-
-    return drawings.sort((a, b) =>
-        a.name.localeCompare(b.name, "it", { sensitivity: "base" })
+    const response = await fetch(
+        "https://api.github.com/repos/yessinekebir/idisegnidilorenzo/contents/disegni?ref=master"
     );
+
+    if (!response.ok) {
+        throw new Error(`GitHub API returned ${response.status}`);
+    }
+
+    const entries = await response.json();
+    if (!Array.isArray(entries)) {
+        throw new Error("GitHub API returned an unexpected response");
+    }
+
+    return entries
+        .filter(
+            file =>
+                file.type === "file" &&
+                /\.(?:jpe?g|png)$/i.test(file.name)
+        )
+        .sort((a, b) =>
+            a.name.localeCompare(b.name, "it", { sensitivity: "base" })
+        );
 }
 
 search.addEventListener("input", filterDrawings);
